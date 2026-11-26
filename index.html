@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';"
+  />
+  <title>世界地図・国移動シミュレーター</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Main Map Area -->
+    <main class="map-stage" aria-label="世界地図エリア">
+      <!-- Top Floating Toolbar -->
+      <header class="map-toolbar" role="toolbar" aria-label="地図操作ツールバー">
+        <div class="toolbar-brand">
+          <h1 class="app-title">世界地図・国移動シミュレーター</h1>
+          <span class="app-subtitle">メルカトル図法 縮尺比較</span>
+        </div>
+
+        <div class="toolbar-search">
+          <input
+            id="region-search"
+            type="search"
+            class="search-input"
+            placeholder="国・地域を検索（例: グリーンランド, 日本）"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="64"
+            aria-label="国・地域を検索"
+          />
+          <ul id="search-results" class="search-results" role="listbox" hidden></ul>
+        </div>
+
+        <div class="toolbar-actions">
+          <div class="zoom-group" role="group" aria-label="ズーム操作">
+            <button id="btn-zoom-in" type="button" class="tool-btn" title="拡大 (+)" aria-label="拡大">＋</button>
+            <button id="btn-zoom-out" type="button" class="tool-btn" title="縮小 (-)" aria-label="縮小">－</button>
+          </div>
+          <button id="btn-reset" type="button" class="tool-btn tool-btn-text" title="すべての国・地域と表示を初期状態に戻す">
+            リセット
+          </button>
+          <button id="btn-toggle-panel" type="button" class="tool-btn tool-btn-text panel-toggle-btn" aria-expanded="true" aria-controls="side-panel">
+            パネル
+          </button>
+        </div>
+      </header>
+
+      <!-- Interactive SVG Map -->
+      <svg id="world-map" class="world-map-svg" role="application" aria-label="ドラッグ可能な世界地図"></svg>
+
+      <!-- Subtle bottom-left status / legend -->
+      <div class="map-footer-bar" aria-hidden="true">
+        <span>クリック: 比較に追加・解除</span>
+        <span class="dot">·</span>
+        <span>ドラッグ: 緯度移動（縮尺補正）</span>
+        <span class="dot">·</span>
+        <span>背景ドラッグ: パン</span>
+        <span class="dot">·</span>
+        <span>ホイール / ピンチ: ズーム</span>
+      </div>
+
+      <!-- Loading overlay -->
+      <div id="loading-overlay" class="loading-overlay" role="status">
+        <div class="loading-card">
+          <div class="spinner"></div>
+          <p>地図データを読み込み中…</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right-hand Side Panel -->
+    <aside id="side-panel" class="side-panel" aria-label="詳細・比較パネル">
+      <div class="panel-header">
+        <span class="panel-heading">詳細・面積比較</span>
+        <button id="btn-close-panel" type="button" class="icon-btn-sm panel-close-btn" aria-label="パネルを閉じる" title="パネルを閉じる">×</button>
+      </div>
+
+      <div class="panel-scroll">
+        <!-- Active / Selected Region Details -->
+        <section class="panel-section" aria-label="選択中の国・地域">
+          <div class="section-label">選択中の国・地域</div>
+          <div id="active-region-section"></div>
+        </section>
+
+        <!-- Comparison List & Ratios -->
+        <section class="panel-section" aria-label="比較対象リスト">
+          <div class="section-header-row">
+            <div class="section-label">比較対象 <span id="compare-count" class="count-badge">0</span></div>
+            <button id="btn-clear-compare" type="button" class="link-btn" hidden>すべて解除</button>
+          </div>
+          <div id="compare-list" class="compare-list"></div>
+          <div id="ratio-section" class="ratio-section"></div>
+        </section>
+
+        <!-- Data Sources & Approximation Disclosure -->
+        <section class="panel-section panel-meta-section" aria-label="データ出典と仕様">
+          <details class="meta-details">
+            <summary class="meta-summary-toggle">データ出典・縮尺補正について</summary>
+            <div id="meta-summary" class="meta-content"></div>
+          </details>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script src="./vendor/d3.min.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
